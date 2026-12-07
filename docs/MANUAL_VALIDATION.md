@@ -8,6 +8,7 @@ Run on a **non-production** Proxmox VE 8+ node after installing from your featur
 | debian-13 | | | | | |
 | ubuntu-22.04 | | | | | |
 | ubuntu-24.04 | | | | | |
+| ubuntu-26.04 | | | | | Pending real VM validation |
 | almalinux-9 | | | | | |
 | almalinux-10 | | | | | |
 | rocky-9 | | | | | |
