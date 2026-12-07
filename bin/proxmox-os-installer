@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="0.2.4"
+VERSION="0.2.5"
 SELF="$(readlink -f -- "${BASH_SOURCE[0]}")"
 ROOT="$(cd -- "$(dirname -- "$SELF")/.." && pwd -P)"
 UPDATE_ENGINE="${ROOT}/lib/update_engine.py"
