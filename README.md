@@ -113,7 +113,7 @@ Netplan: copies cloud-init YAML verbatim to `90-pveosi-static.yaml` (no template
 | OS | Versions | Default user |
 |---|---|---|
 | Debian | 12, 13 | `debian` |
-| Ubuntu Server | 22.04 LTS, 24.04 LTS | `ubuntu` |
+| Ubuntu Server | 22.04 LTS, 24.04 LTS, 26.04 LTS (Resolute) | `ubuntu` |
 | AlmaLinux | 9, 10 | `almalinux` |
 | Rocky Linux | 9, 10 | `rocky` |
 
@@ -156,7 +156,7 @@ Cache directory (default): `/var/cache/proxmox-os-installer/images`
 - HTTPS + manifest checksums; **no detached GPG manifest verification** yet.
 - Bootstrap trusts GitHub TLS; pin refs for controlled rollouts.
 - `qm set --cipassword` may expose passwords briefly in process listings; **SSH keys are strongly preferred**.
-- QEMU Guest Agent is enabled in VM config only; install/start the agent in the guest separately.
+- QEMU Guest Agent: Proxmox `agent=1` is set on create; first-boot cloud-init installs and enables `qemu-guest-agent` via a snippets user-data file (verify after boot).
 - Password-based SSH may be disabled in upstream cloud images even when a password is set.
 
 ## Development / CI

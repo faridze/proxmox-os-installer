@@ -38,7 +38,7 @@ from guest_network import (  # noqa: E402
 VERSION = "0.3.1"
 
 SUPPORTED_OS = frozenset(
-    {("debian", "12"), ("debian", "13"), ("ubuntu", "22.04"), ("ubuntu", "24.04")}
+    {("debian", "12"), ("debian", "13"), ("ubuntu", "22.04"), ("ubuntu", "24.04"), ("ubuntu", "26.04")}
 )
 
 BOOT_ID_RE = re.compile(
@@ -107,7 +107,7 @@ def parse_os_info() -> OsInfo:
 def os_supported(info: OsInfo) -> bool:
     if info.id == "debian" and info.version_id in ("12", "13"):
         return True
-    if info.id == "ubuntu" and info.version_id in ("22.04", "24.04"):
+    if info.id == "ubuntu" and info.version_id in ("22.04", "24.04", "26.04"):
         return True
     return (info.id, info.version_id) in SUPPORTED_OS
 

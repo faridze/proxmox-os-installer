@@ -19,6 +19,13 @@ except ImportError:  # pragma: no cover - exercised on minimal hosts only
 
 _SSHD_DROPIN = "/etc/ssh/sshd_config.d/00-pveosi-root-password.conf"
 _RUN_CMD_SHELL = "sshd -t && (systemctl reload ssh || systemctl reload sshd) || true"
+_GUEST_AGENT_PKG = "qemu-guest-agent"
+_GUEST_AGENT_RUNCMD = (
+    "sh",
+    "-c",
+    "systemctl enable --now qemu-guest-agent 2>/dev/null || "
+    "systemctl enable --now qemu-guest-agent.service 2>/dev/null || true",
+)
 _TOP_KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*:")
 
 
@@ -80,6 +87,30 @@ def _merge_write_files(existing: Any, root_login: bool) -> list[dict[str, Any]]:
     merged = [e for e in base if e.get("path") != _SSHD_DROPIN]
     merged.append(ours)
     return merged
+
+
+def _merge_packages(existing: Any) -> list[str]:
+    if existing is None:
+        pkgs: list[str] = []
+    elif isinstance(existing, list):
+        pkgs = [str(p) for p in existing if p]
+    else:
+        raise ValueError("unsupported packages structure")
+    if _GUEST_AGENT_PKG not in pkgs:
+        pkgs.append(_GUEST_AGENT_PKG)
+    return pkgs
+
+
+def _merge_guest_agent_runcmd(existing: Any) -> list[Any]:
+    if existing is None:
+        base: list[Any] = []
+    elif isinstance(existing, list):
+        base = list(existing)
+    else:
+        raise ValueError("unsupported runcmd structure")
+    if list(_GUEST_AGENT_RUNCMD) not in base:
+        base.append(list(_GUEST_AGENT_RUNCMD))
+    return base
 
 
 def _merge_runcmd(existing: Any, root_login: bool) -> list[Any]:
@@ -150,8 +181,10 @@ def render_user_data(source: str, root_login: bool) -> str:
         data["disable_root"] = False
     # Non-root password SSH: do not alter disable_root (Proxmox may set disable_root: false).
 
+    data["packages"] = _merge_packages(data.get("packages"))
     data["write_files"] = _merge_write_files(data.get("write_files"), root_login)
-    data["runcmd"] = _merge_runcmd(data.get("runcmd"), root_login)
+    ssh_runcmd = _merge_runcmd(data.get("runcmd"), root_login)
+    data["runcmd"] = _merge_guest_agent_runcmd(ssh_runcmd)
 
     rendered_body = y.safe_dump(
         data,

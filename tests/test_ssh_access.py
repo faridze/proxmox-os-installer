@@ -131,6 +131,12 @@ class SSHAccessTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ssh_access.create_snippet(src, Path(d) / "pveosi-123-user.yaml", False)
 
+    def test_guest_agent_package_and_enable_runcmd(self):
+        out = ssh_access.render_user_data(SOURCE, False)
+        self.assertIn("qemu-guest-agent", out)
+        self.assertIn("packages:", out)
+        self.assertIn("qemu-guest-agent.service", out)
+
     def test_no_duplicate_top_level_keys_in_rendered(self):
         out = ssh_access.render_user_data(_load_fixture("proxmox-debian-root-disable-root-false.yaml"), True)
         keys = []
