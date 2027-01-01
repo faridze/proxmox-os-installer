@@ -86,7 +86,7 @@ class UpstreamNetworkError(RuntimeError):
 
 
 MAX_MANIFEST_BYTES = 2 * 1024 * 1024
-USER_AGENT = "proxmox-os-installer/0.2.1"
+USER_AGENT = "proxmox-os-installer/0.2.4"
 
 
 def _head_url(url, timeout=20):

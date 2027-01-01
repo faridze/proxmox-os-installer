@@ -102,6 +102,7 @@ grep -q 'import-from' "$TMP/qm.log"
 grep -q 'cloudinit' "$TMP/qm.log"
 grep -q 'cicustom' "$TMP/qm.log"
 grep -q 'qemu-guest-agent' "$TMP/snippets/pveosi-301-user.yaml"
+grep -q '^ssh_pwauth: false$' "$TMP/snippets/pveosi-301-user.yaml"
 grep -q -- '--vga serial0' "$TMP/qm.log"
 grep -q '^start ' "$TMP/qm.log"
 echo 'OK: full mocked provision command order'

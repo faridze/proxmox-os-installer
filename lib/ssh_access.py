@@ -137,18 +137,34 @@ def _merge_runcmd(existing: Any, root_login: bool) -> list[Any]:
     return base
 
 
-def _apply_ssh_pwauth(data: dict[str, Any]) -> None:
-    """Password SSH was explicitly requested; ensure ssh_pwauth enables it."""
-    current = data.get("ssh_pwauth")
-    if current is False or current is None:
-        data["ssh_pwauth"] = True
-    elif current is True:
-        return
+SNIPPET_MODES = frozenset({"key-only", "password", "password-root"})
+
+
+def _snippet_mode_flags(mode: str) -> tuple[bool, bool]:
+    """Return (root_login, password_ssh) for a provisioning snippet mode."""
+    if mode == "key-only":
+        return False, False
+    if mode == "password":
+        return False, True
+    if mode == "password-root":
+        return True, True
+    raise ValueError(f"unsupported snippet mode: {mode!r}")
+
+
+def _apply_ssh_pwauth(data: dict[str, Any], password_ssh: bool) -> None:
+    if password_ssh:
+        current = data.get("ssh_pwauth")
+        if current is False or current is None:
+            data["ssh_pwauth"] = True
+        elif current is True:
+            return
+        else:
+            raise ValueError(f"unsupported ssh_pwauth value: {current!r}")
     else:
-        raise ValueError(f"unsupported ssh_pwauth value: {current!r}")
+        data["ssh_pwauth"] = False
 
 
-def render_user_data(source: str, root_login: bool) -> str:
+def render_user_data(source: str, root_login: bool, *, password_ssh: bool) -> str:
     y = _require_yaml()
     if not source.startswith("#cloud-config") or "\x00" in source:
         raise ValueError("unexpected Proxmox user-data format")
@@ -173,7 +189,7 @@ def render_user_data(source: str, root_login: bool) -> str:
     if not isinstance(data, dict):
         raise ValueError("cloud-config root must be a mapping")
 
-    _apply_ssh_pwauth(data)
+    _apply_ssh_pwauth(data, password_ssh)
 
     if root_login:
         if _cloud_user(data) != "root":
@@ -210,14 +226,17 @@ def render_user_data(source: str, root_login: bool) -> str:
     return out
 
 
-def create_snippet(source_path: Path, output_path: Path, root_login: bool) -> None:
+def create_snippet(source_path: Path, output_path: Path, mode: str) -> None:
     if output_path.name.startswith(".") or not re.fullmatch(
         r"pveosi-[0-9]{3,9}-user\.yaml", output_path.name
     ):
         raise ValueError("unsafe snippet filename")
     if output_path.parent.name != "snippets" or not output_path.is_absolute():
         raise ValueError("snippet path must be an absolute /snippets/... location")
-    rendered = render_user_data(source_path.read_text(encoding="utf-8"), root_login)
+    root_login, password_ssh = _snippet_mode_flags(mode)
+    rendered = render_user_data(
+        source_path.read_text(encoding="utf-8"), root_login, password_ssh=password_ssh
+    )
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
     fd = os.open(str(output_path), flags, 0o600)
     try:
@@ -231,11 +250,15 @@ def create_snippet(source_path: Path, output_path: Path, root_login: bool) -> No
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 5 or argv[1] != "create" or argv[4] not in ("user", "root"):
-        print("Usage: ssh_access.py create PROXMOX_DUMP SNIPPET_PATH user|root", file=sys.stderr)
+    if len(argv) != 5 or argv[1] != "create" or argv[4] not in SNIPPET_MODES:
+        print(
+            "Usage: ssh_access.py create PROXMOX_DUMP SNIPPET_PATH "
+            "key-only|password|password-root",
+            file=sys.stderr,
+        )
         return 2
     try:
-        create_snippet(Path(argv[2]), Path(argv[3]), argv[4] == "root")
+        create_snippet(Path(argv[2]), Path(argv[3]), argv[4])
     except (OSError, ValueError, UnicodeError) as exc:
         print(f"ERROR: cannot create cloud-init snippet: {exc}", file=sys.stderr)
         return 1

@@ -254,9 +254,13 @@ if ! qm cloudinit dump "$VMID" user >"$TMP_USER_DUMP" 2>/dev/null; then
   provisioning_failed 'generate Proxmox user-data for cloud-init snippet'
 fi
 install -d -m 0755 -- "$(dirname -- "$SNIPPET_PATH")"
-ACCESS_MODE=user
-if (( SSH_PASSWORD_LOGIN == 1 && ROOT_PASSWORD_LOGIN == 1 )); then ACCESS_MODE=root; fi
-python3 "$SSH_ACCESS" create "$TMP_USER_DUMP" "$SNIPPET_PATH" "$ACCESS_MODE" ||
+SNIPPET_MODE=key-only
+if (( SSH_PASSWORD_LOGIN == 1 )); then
+  if (( ROOT_PASSWORD_LOGIN == 1 )); then SNIPPET_MODE=password-root
+  else SNIPPET_MODE=password
+  fi
+fi
+python3 "$SSH_ACCESS" create "$TMP_USER_DUMP" "$SNIPPET_PATH" "$SNIPPET_MODE" ||
   provisioning_failed 'prepare cloud-init user-data snippet'
 qm_run "attach cloud-init user-data snippet for VM ${VMID}" set "$VMID" --cicustom "user=${SNIPPET_VOLID}"
 printf 'Persistent Cloud-Init snippet: %s\n' "$SNIPPET_VOLID"
