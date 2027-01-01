@@ -51,7 +51,9 @@ inputs() {
   printf '1\n1\n'
   for _ in {1..5}; do printf '\n'; done
   for _ in {1..4}; do printf '\n'; done
-  printf '\n\nn\npw\npw\n\ny\n'
+  printf '\n\nn\npw\npw\n'
+  printf '\n\n' # serial console default; snippets storage local
+  printf 'y\n'
 }
 
 # Checksum mismatch
