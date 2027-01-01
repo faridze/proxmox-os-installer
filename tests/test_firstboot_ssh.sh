@@ -97,9 +97,8 @@ inputs() {
   for _ in {1..4}; do printf '\n'; done
   printf '\n\n'  # default user; no public SSH key
   printf 'y\ny\ny\n' # SSH password login; switch to root; allow root SSH
-  printf '\n' # snippets storage: local
   printf 'LOCAL_TEST_PASSWORD\nLOCAL_TEST_PASSWORD\n'
-  printf '\n'
+  printf '\n\n' # serial console default; snippets storage local
   printf 'y\nn\n' # create VM; do not start
 }
 inputs | "$REPO/bin/proxmox-os-installer" >"$TMP/console.log" 2>&1
@@ -110,6 +109,7 @@ grep -q '^user: root$' "$SNIP"
 grep -q '^ssh_pwauth: true$' "$SNIP"
 grep -q '^disable_root: false$' "$SNIP"
 grep -q 'PermitRootLogin yes' "$SNIP"
+grep -q 'qemu-guest-agent' "$SNIP"
 grep -q 'cicustom: user=local:snippets/pveosi-603-user.yaml' "$TMP/qm.cfg"
 if grep -q LOCAL_TEST_PASSWORD "$TMP/console.log" "$SNIP"; then
   echo 'ERROR: password appeared in output or snippet' >&2

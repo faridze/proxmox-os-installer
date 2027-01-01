@@ -142,9 +142,9 @@ inputs_local() {
   for _ in {1..5}; do printf '\n'; done
   for _ in {1..4}; do printf '\n'; done
   printf '\n\n'
-  printf 'y\ny\ny\n\n'
+  printf 'y\ny\ny\n'
   printf 'PW_LOCAL\nPW_LOCAL\n'
-  printf '\n'
+  printf '\n\n'
   printf 'y\nn\n'
 }
 inputs_local | "$REPO/bin/proxmox-os-installer" >"$TMP/local.log" 2>&1 || true
@@ -163,9 +163,9 @@ inputs_nfs() {
   for _ in {1..4}; do printf '\n'; done
   printf '\n\n'
   printf 'y\ny\ny\n'
-  printf 'nfs-store\n'
   printf 'PW_NFS\nPW_NFS\n'
   printf '\n'
+  printf 'nfs-store\n'
   printf 'y\nn\n'
 }
 inputs_nfs | "$REPO/bin/proxmox-os-installer" >"$TMP/nfs.log" 2>&1 || true

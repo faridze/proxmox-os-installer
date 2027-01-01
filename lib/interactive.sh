@@ -93,7 +93,6 @@ configure_ssh_password_login() {
   else
     SSH_PASSWORD_LOGIN=1
   fi
-  pick_snippet_storage
 }
 
 collect_password_interactive() {
@@ -184,8 +183,15 @@ print_summary() {
   fi
   printf 'Console: %s\n' "${CONSOLE_MODE:-serial}"
   printf 'Password set: %s\n' "$PASSWORD_SET"
+  if [[ -n "${SNIPPET_STORAGE:-}" ]]; then
+    printf 'Cloud-Init snippets storage: %s (guest agent + optional SSH tweaks)\n' "$SNIPPET_STORAGE"
+  elif (( DRY_RUN == 1 )); then
+    printf 'Cloud-Init snippets storage: not required for dry-run\n'
+  else
+    printf 'Cloud-Init snippets storage: (not selected)\n'
+  fi
   if (( SSH_PASSWORD_LOGIN == 1 )); then
-    printf 'SSH password login: YES (first boot only; snippets: %s)\n' "$SNIPPET_STORAGE"
+    printf 'SSH password login: YES (first boot only)\n'
     printf 'Root password SSH login: %s\n' "$([[ "$ROOT_PASSWORD_LOGIN" == 1 ]] && printf YES || printf NO)"
   else
     printf 'SSH password login: not enabled by installer\n'
